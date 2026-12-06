@@ -1,0 +1,5 @@
+import {
+  "zhaozi136/moondiff" @lib,
+}
+
+pkgtype(kind: "executable")
