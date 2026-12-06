@@ -1,0 +1,59 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "zhaozi136/moondiff"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn apply_edits(Array[Edit]) -> String
+
+pub fn diff_lines(String, String) -> Array[Edit]
+
+pub fn diff_tokens(Array[String], Array[String]) -> Array[Edit]
+
+pub fn diff_words(String, String) -> Array[Edit]
+
+pub fn format_word_diff(Array[Edit]) -> String
+
+pub fn join_lines(Array[String]) -> String
+
+pub fn reconstruct_new(Array[Edit]) -> Array[String]
+
+pub fn reconstruct_old(Array[Edit]) -> Array[String]
+
+pub fn split_lines(String) -> Array[String]
+
+pub fn split_words(String) -> Array[String]
+
+pub fn stats(Array[Edit]) -> DiffStats
+
+pub fn unified_diff(String, String) -> String
+
+pub fn unified_diff_labeled(String, String, String, String, Int32) -> String
+
+pub fn unified_diff_with_context(String, String, Int32) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct DiffStats {
+  kept : Int32
+  deleted : Int32
+  inserted : Int32
+}
+pub fn DiffStats::new_lines(Self) -> Int32
+pub fn DiffStats::old_lines(Self) -> Int32
+pub fn DiffStats::similarity(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub enum Edit {
+  Keep(String)
+  Delete(String)
+  Insert(String)
+}
+
+// Type aliases
+
+// Traits
