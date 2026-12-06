@@ -200,6 +200,47 @@ test "word level diff and formatting" {
 }
 
 ///|
+test "word diff edge cases" {
+  // Empty against empty: no tokens at all.
+  assert_eq(diff_words("", ""), [])
+  assert_eq(format_word_diff(diff_words("", "")), "")
+  // Empty against non-empty: pure insertion / pure deletion.
+  assert_eq(diff_words("", "hello"), [Insert("hello")])
+  assert_eq(diff_words("hello", ""), [Delete("hello")])
+  // Punctuation-only "words" are still tokens.
+  assert_eq(diff_words("...", "!!!"), [Delete("..."), Insert("!!!")])
+  assert_eq(format_word_diff(diff_words("...", "!!!")), "[-...-] {+!!!+}")
+  // Runs of whitespace are not tokens: extra spaces change nothing.
+  assert_eq(diff_words("a  b", "a b"), [Keep("a"), Keep("b")])
+  assert_eq(format_word_diff(diff_words("a  b", "a b")), "a b")
+  // Leading/trailing whitespace changes nothing.
+  assert_eq(
+    diff_words("  hello world  ", "hello world"),
+    [Keep("hello"), Keep("world")],
+  )
+  assert_eq(
+    format_word_diff(diff_words("  hello world  ", "hello world")),
+    "hello world",
+  )
+  // Full replacement: every old word deleted, every new word inserted.
+  assert_eq(
+    diff_words("one two three", "four five six"),
+    [
+      Delete("one"),
+      Delete("two"),
+      Delete("three"),
+      Insert("four"),
+      Insert("five"),
+      Insert("six"),
+    ],
+  )
+  assert_eq(
+    format_word_diff(diff_words("one two three", "four five six")),
+    "[-one-] [-two-] [-three-] {+four+} {+five+} {+six+}",
+  )
+}
+
+///|
 test "unified diff with zero context" {
   let expected = "--- old\n+++ new\n@@ -2 +2 @@\n-b\n+x\n"
   assert_eq(unified_diff_with_context("a\nb\nc\n", "a\nx\nc\n", 0), expected)
