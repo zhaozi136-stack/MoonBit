@@ -100,6 +100,33 @@ similarity=0.46153846153846156
 the quick [-brown-] {+red+} fox {+jumps+}
 ```
 
+## 文件对比示例
+
+`cmd/diff_files` 是一个文件对比命令行示例：传入两个文件路径，输出二者
+的 unified diff，`---` / `+++` 行使用文件路径作为标签。
+
+```bash
+# 对比两个文件
+moon run cmd/diff_files -- /tmp/df_old.txt /tmp/df_new.txt
+
+# 不传参数时，对两段内置示例文本做 diff
+moon run cmd/diff_files
+```
+
+`/tmp/df_old.txt` 内容为 `one` / `two` / `three`（每行一个），
+`/tmp/df_new.txt` 内容为 `one` / `TWO` / `three` / `four`，实际输出：
+
+```
+--- /tmp/df_old.txt
++++ /tmp/df_new.txt
+@@ -1,3 +1,4 @@
+ one
+-two
++TWO
+ three
++four
+```
+
 ## 项目结构
 
 ```
