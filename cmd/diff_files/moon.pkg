@@ -1,0 +1,9 @@
+import {
+  "zhaozi136/moondiff" @lib,
+  "moonbitlang/core/env",
+  "moonbitlang/core/async/fs",
+}
+
+supported_targets = "-all+native"
+
+pkgtype(kind: "executable")
