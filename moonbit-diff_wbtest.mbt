@@ -273,6 +273,26 @@ test "large mostly-identical text (prefix/suffix trim)" {
 }
 
 ///|
+test "1000-line mostly-identical text (prefix/suffix trim)" {
+  let old_lines : Array[String] = []
+  for i in 0..<1000 {
+    old_lines.push("line \{i}")
+  }
+  let new_lines : Array[String] = []
+  for i in 0..<1000 {
+    if i == 777 {
+      new_lines.push("line changed")
+    } else {
+      new_lines.push("line \{i}")
+    }
+  }
+  let edits = diff_tokens(old_lines, new_lines)
+  assert_eq(stats(edits), { kept: 999, deleted: 1, inserted: 1, })
+  assert_eq(reconstruct_old(edits), old_lines)
+  assert_eq(reconstruct_new(edits), new_lines)
+}
+
+///|
 test "similarity of half-changed text" {
   let st = stats(diff_lines("a\nb\n", "a\nx\n"))
   // kept=1, old=2, new=2 -> 2*1/(2+2) = 0.5
