@@ -15,14 +15,11 @@ fn format_range(start : Int32, count : Int32) -> String {
 /// Returns an empty string when there are no changes.
 /// Hunks whose context windows would overlap (or touch) are merged.
 fn unified_impl(
-  old_text : String,
-  new_text : String,
+  edits : Array[Edit],
   ctx : Int32,
   old_label : String,
   new_label : String,
 ) -> String {
-  let old_lines = split_lines(old_text)
-  let edits = diff_tokens(old_lines, split_lines(new_text))
   // Positions of the change (non-Keep) steps inside `edits`.
   let changes : Array[Int32] = []
   for i in 0..<edits.length() {
@@ -118,7 +115,8 @@ fn unified_impl(
 ///
 /// Returns an empty string when the texts are identical.
 pub fn unified_diff(old_text : String, new_text : String) -> String {
-  unified_impl(old_text, new_text, 3, "old", "new")
+  let edits = diff_lines(old_text, new_text)
+  unified_impl(edits, 3, "old", "new")
 }
 
 ///|
@@ -129,7 +127,8 @@ pub fn unified_diff_with_context(
   new_text : String,
   context : Int32,
 ) -> String {
-  unified_impl(old_text, new_text, context, "old", "new")
+  let edits = diff_lines(old_text, new_text)
+  unified_impl(edits, context, "old", "new")
 }
 
 ///|
@@ -142,5 +141,32 @@ pub fn unified_diff_labeled(
   new_label : String,
   context : Int32,
 ) -> String {
-  unified_impl(old_text, new_text, context, old_label, new_label)
+  let edits = diff_lines(old_text, new_text)
+  unified_impl(edits, context, old_label, new_label)
+}
+
+///|
+/// Like `unified_diff`, but lines that differ only in whitespace are
+/// treated as unchanged (see `diff_lines_ignore_whitespace`).
+/// Returns an empty string when the texts differ only in whitespace.
+pub fn unified_diff_ignore_whitespace(
+  old_text : String,
+  new_text : String,
+) -> String {
+  let edits = diff_lines_ignore_whitespace(old_text, new_text)
+  unified_impl(edits, 3, "old", "new")
+}
+
+///|
+/// Like `unified_diff_labeled`, but lines that differ only in whitespace
+/// are treated as unchanged.
+pub fn unified_diff_labeled_ignore_whitespace(
+  old_text : String,
+  new_text : String,
+  old_label : String,
+  new_label : String,
+  context : Int32,
+) -> String {
+  let edits = diff_lines_ignore_whitespace(old_text, new_text)
+  unified_impl(edits, context, old_label, new_label)
 }

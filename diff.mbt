@@ -196,6 +196,78 @@ pub fn diff_lines(old_text : String, new_text : String) -> Array[Edit] {
 }
 
 ///|
+/// Normalize one line for whitespace-insensitive comparison:
+/// drop leading/trailing whitespace and collapse each run of
+/// whitespace to a single space. Only used for comparison;
+/// reported edits always carry the original lines.
+fn normalize_whitespace(line : String) -> String {
+  let chars = line.to_array()
+  let out : Array[Char] = []
+  let mut started = false
+  let mut pending_space = false
+  for ch in chars {
+    if ch == ' ' || ch == '\t' || ch == '\r' {
+      if started {
+        pending_space = true
+      }
+    } else {
+      if pending_space {
+        out.push(' ')
+        pending_space = false
+      }
+      out.push(ch)
+      started = true
+    }
+  }
+  String::from_array(out)
+}
+
+///|
+/// Compute a shortest edit script between two texts, line by line,
+/// ignoring differences in whitespace: lines that differ only in
+/// leading/trailing whitespace or in the amount of whitespace between
+/// words are treated as unchanged. The reported edits always carry the
+/// original lines, so the result can still be rendered or applied.
+pub fn diff_lines_ignore_whitespace(
+  old_text : String,
+  new_text : String,
+) -> Array[Edit] {
+  let old_lines = split_lines(old_text)
+  let new_lines = split_lines(new_text)
+  let norm_old : Array[String] = []
+  for l in old_lines {
+    norm_old.push(normalize_whitespace(l))
+  }
+  let norm_new : Array[String] = []
+  for l in new_lines {
+    norm_new.push(normalize_whitespace(l))
+  }
+  let norm_edits = diff_tokens(norm_old, norm_new)
+  // Map the normalized edit script back to the original lines.
+  let edits : Array[Edit] = []
+  let mut oi = 0
+  let mut ni = 0
+  for e in norm_edits {
+    match e {
+      Keep(_) => {
+        edits.push(Keep(old_lines[oi]))
+        oi = oi + 1
+        ni = ni + 1
+      }
+      Delete(_) => {
+        edits.push(Delete(old_lines[oi]))
+        oi = oi + 1
+      }
+      Insert(_) => {
+        edits.push(Insert(new_lines[ni]))
+        ni = ni + 1
+      }
+    }
+  }
+  edits
+}
+
+///|
 /// Reconstruct the old sequence from an edit script
 /// (the `Keep` and `Delete` payloads, in order).
 pub fn reconstruct_old(edits : Array[Edit]) -> Array[String] {

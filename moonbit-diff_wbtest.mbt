@@ -298,3 +298,42 @@ test "similarity of half-changed text" {
   // kept=1, old=2, new=2 -> 2*1/(2+2) = 0.5
   assert_eq(st.similarity(), 0.5)
 }
+
+///|
+test "ignore whitespace differences" {
+  // Indentation-only change: no edits, original lines kept.
+  assert_eq(
+    diff_lines_ignore_whitespace("a\n  b\nc\n", "a\nb\nc\n"),
+    [Keep("a"), Keep("  b"), Keep("c")],
+  )
+  assert_eq(unified_diff_ignore_whitespace("a\n  b\nc\n", "a\nb\nc\n"), "")
+  // Tabs vs spaces, and extra spaces between words: also unchanged.
+  assert_eq(
+    diff_lines_ignore_whitespace("a\n\tb\n", "a\n    b\n"),
+    [Keep("a"), Keep("\tb")],
+  )
+  assert_eq(
+    diff_lines_ignore_whitespace("a\nx  y\n", "a\nx y\n"),
+    [Keep("a"), Keep("x  y")],
+  )
+  // A real change is still reported, with original lines preserved.
+  assert_eq(
+    diff_lines_ignore_whitespace("a\nb\n", "a\nx\n"),
+    [Keep("a"), Delete("b"), Insert("x")],
+  )
+  let expected = "--- old\n" +
+    "+++ new\n" +
+    "@@ -1,3 +1,3 @@\n" +
+    " a\n" +
+    "-  b\n" +
+    "+  x\n" +
+    " c\n"
+  assert_eq(
+    unified_diff_ignore_whitespace("a\n  b\nc\n", "a\n  x\nc\n"),
+    expected,
+  )
+  // Reconstruction still works on the whitespace-insensitive script.
+  let edits = diff_lines_ignore_whitespace("a\n  b\nc\n", "a\nb\nc\n")
+  assert_eq(reconstruct_old(edits), ["a", "  b", "c"])
+  assert_eq(reconstruct_new(edits), ["a", "  b", "c"])
+}

@@ -10,6 +10,8 @@ pub fn apply_edits(Array[Edit]) -> String
 
 pub fn diff_lines(String, String) -> Array[Edit]
 
+pub fn diff_lines_ignore_whitespace(String, String) -> Array[Edit]
+
 pub fn diff_tokens(Array[String], Array[String]) -> Array[Edit]
 
 pub fn diff_words(String, String) -> Array[Edit]
@@ -30,7 +32,11 @@ pub fn stats(Array[Edit]) -> DiffStats
 
 pub fn unified_diff(String, String) -> String
 
+pub fn unified_diff_ignore_whitespace(String, String) -> String
+
 pub fn unified_diff_labeled(String, String, String, String, Int32) -> String
+
+pub fn unified_diff_labeled_ignore_whitespace(String, String, String, String, Int32) -> String
 
 pub fn unified_diff_with_context(String, String, Int32) -> String
 
